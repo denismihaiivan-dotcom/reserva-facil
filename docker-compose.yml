@@ -14,7 +14,6 @@ services:
     # TODO F3: decidir reinicio y dependencia del backend una vez conectado.
 
   backend:
-    profiles: [taller]
     build: ./backend
     environment:
       PORT: 3000
@@ -32,7 +31,6 @@ services:
     # TODO F3: healthcheck de /api/health y dependencia de MariaDB saludable.
 
   mariadb:
-    profiles: [taller]
     image: mariadb:11.4
     environment:
       TZ: Europe/Madrid
@@ -43,13 +41,15 @@ services:
       # TODO F3: configurar MARIADB_DATABASE, MARIADB_USER,
       # MARIADB_PASSWORD y MARIADB_ROOT_PASSWORD con las variables .env.
     networks: [privada]
+    volumes:
+      datos_mariadb:/var/lib/mysql
+       ./database/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
     # TODO F3: volumen datos_mariadb en /var/lib/mysql.
     # TODO F3: montar database/init.sql en /docker-entrypoint-initdb.d/01-init.sql:ro.
     # TODO F3: healthcheck con healthcheck.sh --connect --innodb_initialized.
     # No publicar el puerto 3306.
 
   phpmyadmin:
-    profiles: [taller]
     image: phpmyadmin:5.2.2-apache
     environment:
       PMA_HOST: mariadb
@@ -57,13 +57,12 @@ services:
       # TODO F3: PMA_ABSOLUTE_URI para acceso a través de /phpmyadmin/.
     networks: [privada]
     depends_on:
-      - mariadb:
-          condition: service_healthy
+      mariadb:
+        condition: service_healthy
     # TODO F3: dependencia y acceso restringido a través de Nginx.
     # No publicar un puerto externo para saltarse esa protección.
 
   backup:
-    profiles: [taller]
     image: mariadb:11.4
     command: ["sh", "/scripts/backup.sh"]
     environment:
