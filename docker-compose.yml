@@ -36,6 +36,10 @@ services:
     image: mariadb:11.4
     environment:
       TZ: Europe/Madrid
+      MARIADB_DATABASE: ${MARIADB_DATABASE}
+      MARIADB_USER: ${MARIADB_USER}
+      MARIADB_PASSWORD: ${MARIADB_PASSWORD}
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD}
       # TODO F3: configurar MARIADB_DATABASE, MARIADB_USER,
       # MARIADB_PASSWORD y MARIADB_ROOT_PASSWORD con las variables .env.
     networks: [privada]
@@ -49,8 +53,12 @@ services:
     image: phpmyadmin:5.2.2-apache
     environment:
       PMA_HOST: mariadb
+      PMA_ABSOLUTE_URI: ./phpmyadmin/
       # TODO F3: PMA_ABSOLUTE_URI para acceso a través de /phpmyadmin/.
     networks: [privada]
+    depends_on:
+      - mariadb:
+          condition: service_healthy
     # TODO F3: dependencia y acceso restringido a través de Nginx.
     # No publicar un puerto externo para saltarse esa protección.
 
