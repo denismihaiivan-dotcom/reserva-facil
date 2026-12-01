@@ -43,7 +43,14 @@ services:
     networks: [privada]
     volumes:
       datos_mariadb:/var/lib/mysql
-       ./database/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+      ./database/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+
+    healthcheck:
+      test: ["CMD", "sh", "/healthcheck.sh", "--connect", "--innodb_initialized"] 
+      interval: 1m30s
+      timeout: 30s
+      retries: 5
+      start_period: 30s
     # TODO F3: volumen datos_mariadb en /var/lib/mysql.
     # TODO F3: montar database/init.sql en /docker-entrypoint-initdb.d/01-init.sql:ro.
     # TODO F3: healthcheck con healthcheck.sh --connect --innodb_initialized.
