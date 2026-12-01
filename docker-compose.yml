@@ -53,7 +53,7 @@ services:
     image: phpmyadmin:5.2.2-apache
     environment:
       PMA_HOST: mariadb
-      PMA_ABSOLUTE_URI: ./phpmyadmin/
+      PMA_ABSOLUTE_URI: /phpmyadmin/
       # TODO F3: PMA_ABSOLUTE_URI para acceso a través de /phpmyadmin/.
     networks: [privada]
     depends_on:
